@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kalai Muthu - AI & Automation Portfolio
 
-## Getting Started
+An ultra-premium, interactive portfolio website for Kalai Muthu, showcasing experience in AI/ML, Automation, and Full Stack Development. Built with Next.js, Three.js, and Google Gemini AI.
 
-First, run the development server:
+![Portfolio Preview](public/preview.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🌟 Key Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+*   **3D Cinematic Hero**: Immersive starfield background using `@react-three/fiber` and `maath`.
+*   **AI Assistant Chatbot**:
+    *   Powered by **Google Gemini** (`gemini-1.5-flash-001`).
+    *   Trained on Kalai's specific resume, skills, and projects.
+    *   Streaming text responses for a real-time conversational experience.
+*   **Responsive Design**: Fully optimized for Desktop, Tablet, and Mobile.
+*   **Interactive UI**: Smooth animations with Framer Motion, magnetic buttons, and glassmorphism styling.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛠️ Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+*   **Framework**: [Next.js 15+ (App Router)](https://nextjs.org/)
+*   **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+*   **3D Graphics**: [React Three Fiber](https://docs.pmnd.rs/react-three-fiber/), [Drei](https://github.com/pmndrs/drei)
+*   **AI Integration**: [Vercel AI SDK](https://sdk.vercel.ai/), Google Gemini
+*   **Animations**: [Framer Motion](https://www.framer.com/motion/)
 
-## Learn More
+## 🚀 Getting Started
 
-To learn more about Next.js, take a look at the following resources:
+1.  **Clone the repository**:
+    ```bash
+    git clone https://github.com/Kalai935/kalai-portfolio.git
+    cd kalai-portfolio
+    ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2.  **Install dependencies**:
+    ```bash
+    npm install
+    # or
+    yarn install
+    ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3.  **Setup Environment Variables**:
+    Create a `.env.local` file in the root directory and add your Google Gemini API Key:
+    ```bash
+    GOOGLE_GENERATIVE_AI_API_KEY=your_key_here
+    ```
+    *Get your key from [Google AI Studio](https://aistudio.google.com/)*
 
-## Deploy on Vercel
+4.  **Run the development server**:
+    ```bash
+    npm run dev
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5.  **Open your browser**:
+    Visit [http://localhost:3000](http://localhost:3000) to see the site.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🤖 AI Chatbot Details
+
+The chatbot sits in the bottom-right corner. It uses a **custom system prompt** containing Kalai's resume details.
+*   **Provider**: Google Generative AI
+*   **Model**: `gemini-1.5-flash-001`
+*   **Streaming**: Uses Text Stream Protocol for low-latency responses.
+
+## 📦 Deployment
+
+This project is optimized for deployment on **Vercel**.
+
+1.  Push your code to GitHub.
+2.  Import the repository in Vercel.
+3.  **CRITICAL**: Add `GOOGLE_GENERATIVE_AI_API_KEY` to the Vercel Environment Variables.
+4.  Deploy!
+
+## 📄 License
+MIT
