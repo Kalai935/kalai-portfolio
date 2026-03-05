@@ -1,93 +1,148 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
+import { Building2, GraduationCap } from "lucide-react";
 
-const experiences = [
-    {
-        role: "AI & Automation Engineer Intern",
-        company: "Hogist Technologies",
-        period: "Oct 2025 – Jan 2026",
-        description: [
-            "Project: AI-Powered Voice Sales Automation Agent – Built a system for large-scale outbound sales calls using natural Indian voices.",
-            "Fine-tuned STT and TTS models (Deepgram, ElevenLabs) to handle Indian English accents and nuances.",
-            "Designed dynamic conversational flows and integrated Tele CMI for scalable automated calling.",
-            "Developed NLP modules for intent detection, objection handling, and response optimization.",
-            "Project: Social Media Automation Tool – Developed a full-stack platform to manage content across Instagram, Facebook, and YouTube.",
-            "Built a centralized dashboard for performance analytics and implemented AI-powered post scheduling.",
-            "Integrated Meta Graph API and YouTube Data API v3 for publishing and analytics.",
-            "Implemented an AI Creative Scorer and used Celery/Redis for background task processing.",
-        ],
-    },
-    // Adding Education as part of experience timeline for flow
-    {
-        role: "B.Tech – CSE",
-        company: "SRM Institute of Science and Technology",
-        period: "2022 – Present",
-        description: ["Maintained 8.45 CGPA.", "Specialized in AI, Machine Learning, and Full Stack Development."],
-    },
+const EXPERIENCES = [
+  {
+    role: "AI & Automation Engineer Intern",
+    company: "Hogist Technologies",
+    period: "Oct 2025 – Jan 2026",
+    type: "work",
+    icon: Building2,
+    accent: "#00f2ea",
+    bullets: [
+      "Built an AI-powered voice sales automation agent for large-scale outbound calls using natural Indian voices (Deepgram STT + ElevenLabs TTS).",
+      "Designed dynamic conversational flows with intent detection, objection handling, and response optimization using NLP modules.",
+      "Developed a full-stack social media automation platform managing Instagram, Facebook, and YouTube via Meta Graph API & YouTube Data API v3.",
+      "Implemented an AI Creative Scorer and used Celery/Redis for background task processing at scale.",
+    ],
+  },
+  {
+    role: "B.Tech — Computer Science & Engineering",
+    company: "SRM Institute of Science and Technology",
+    period: "2022 – Present",
+    type: "education",
+    icon: GraduationCap,
+    accent: "#7000ff",
+    bullets: [
+      "Maintained a CGPA of 8.45 across all semesters.",
+      "Specialized in AI, Machine Learning, and Full Stack Development.",
+      "Led multiple capstone projects blending IoT, mobile development, and web technologies.",
+    ],
+  },
 ];
 
 export default function Experience() {
-    return (
-        <section id="experience" className="py-20 px-6 md:px-20 bg-black/30">
-            <div className="max-w-6xl mx-auto">
-                <motion.h2
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-4xl md:text-6xl font-heading font-bold mb-16 text-right text-white"
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  return (
+    <section id="experience" ref={ref} className="relative py-28 px-4 md:px-10 overflow-hidden">
+      <div className="absolute top-1/2 left-0 w-80 h-80 bg-accent/5 rounded-full blur-[130px] pointer-events-none" />
+
+      <div className="max-w-5xl mx-auto">
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={inView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.6 }}
+          className="font-mono text-[10px] text-primary tracking-[0.35em] uppercase mb-4"
+        >
+          02 &mdash; Experience
+        </motion.p>
+
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="font-heading font-black text-4xl md:text-6xl text-white mb-20 leading-tight"
+        >
+          Where I&apos;ve{" "}
+          <span className="text-transparent" style={{ WebkitTextStroke: "1px rgba(255,255,255,0.25)" }}>
+            worked
+          </span>
+        </motion.h2>
+
+        {/* Timeline */}
+        <div className="relative">
+          {/* Center line */}
+          <div className="hidden md:block absolute left-1/2 -translate-x-px top-0 bottom-0 w-px bg-white/6" />
+
+          <div className="space-y-16">
+            {EXPERIENCES.map((exp, i) => {
+              const Icon = exp.icon;
+              const isLeft = i % 2 === 0;
+
+              return (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: isLeft ? -40 : 40 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.7, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative md:grid md:grid-cols-2 md:gap-16"
                 >
-                    Experience <span className="text-secondary">.02</span>
-                </motion.h2>
+                  {/* Timeline dot */}
+                  <div
+                    className="hidden md:flex absolute left-1/2 top-8 -translate-x-1/2 w-4 h-4 rounded-full border-2 border-background items-center justify-center z-10"
+                    style={{ backgroundColor: exp.accent }}
+                  >
+                    <div className="w-1.5 h-1.5 rounded-full bg-background" />
+                  </div>
 
-                <div className="relative border-l-2 border-gray-800 ml-4 md:ml-10 space-y-12">
-                    {experiences.map((exp, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, x: -20 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.2 }}
-                            className="relative pl-8 md:pl-16"
-                        >
-                            {/* Timeline Dot */}
-                            <div className="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-secondary shadow-[0_0_10px_#ff0055]" />
+                  {/* Spacer for right-side cards */}
+                  {!isLeft && <div className="hidden md:block" />}
 
-                            <div className="glass-panel p-8 rounded-2xl hover:bg-white/5 transition-colors duration-300">
-                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                                    <div>
-                                        <h3 className="text-2xl font-bold text-white">{exp.role}</h3>
-                                        <p className="text-primary font-mono">{exp.company}</p>
-                                    </div>
-                                    <span className="px-4 py-1 rounded-full border border-gray-700 text-sm text-gray-400">
-                                        {exp.period}
-                                    </span>
-                                </div>
+                  {/* Card */}
+                  <div className="group rounded-2xl border border-white/6 bg-[#141414] p-7 relative overflow-hidden hover:border-white/12 transition-all duration-300">
+                    <div
+                      className="absolute inset-x-0 top-0 h-px opacity-60"
+                      style={{ background: `linear-gradient(90deg, transparent, ${exp.accent}70, transparent)` }}
+                    />
+                    <div
+                      className="absolute top-0 right-0 w-40 h-40 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"
+                      style={{ backgroundColor: exp.accent }}
+                    />
 
-                                <ul className="space-y-2">
-                                    {exp.description.map((item, i) => (
-                                        <li key={i} className="text-gray-300 text-sm md:text-base flex items-start gap-2">
-                                            <span className="text-secondary mt-1">▹</span>
-                                            <span>
-                                                {item.startsWith("Project:") ? (
-                                                    <>
-                                                        <strong className="text-primary block mb-1 mt-2">
-                                                            {item.split("–")[0]}
-                                                        </strong>
-                                                        {item.split("–").slice(1).join("–").trim()}
-                                                    </>
-                                                ) : (
-                                                    item
-                                                )}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
+                    <div className="relative z-10">
+                      <div className="flex items-start justify-between gap-4 mb-5 flex-wrap">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: `${exp.accent}15`, border: `1px solid ${exp.accent}30` }}
+                          >
+                            <Icon size={18} style={{ color: exp.accent }} />
+                          </div>
+                          <div>
+                            <h3 className="text-white font-heading font-bold text-base leading-tight">{exp.role}</h3>
+                            <p className="font-mono text-xs mt-0.5" style={{ color: exp.accent }}>{exp.company}</p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-[10px] font-mono text-gray-600 border border-white/6 px-2.5 py-1 rounded-full">
+                          {exp.period}
+                        </span>
+                      </div>
+
+                      <ul className="space-y-2.5">
+                        {exp.bullets.map((b, bi) => (
+                          <li key={bi} className="flex items-start gap-2.5 text-gray-400 text-sm leading-relaxed">
+                            <span className="mt-2 w-1 h-1 rounded-full shrink-0" style={{ backgroundColor: exp.accent }} />
+                            {b}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Spacer for left-side cards */}
+                  {isLeft && <div className="hidden md:block" />}
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
