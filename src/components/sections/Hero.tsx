@@ -1,191 +1,175 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, Github, Linkedin, Mail } from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { LUXE } from "@/components/ui/Reveal";
 
-const NAME_LETTERS = "KALAI MUTHU".split("");
+const ROLES = ["AI Engineer", "RAG Architect", "Voice AI Builder", "Full-Stack Developer"];
 
-export default function Hero() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [mounted, setMounted] = useState(false);
+const SOCIALS = [
+  { href: "https://github.com/Kalai935", icon: Github, label: "GitHub" },
+  { href: "https://www.linkedin.com/in/kalai-muthu-56850b382/", icon: Linkedin, label: "LinkedIn" },
+  { href: "mailto:kalaimuthu098@gmail.com", icon: Mail, label: "Email" },
+];
+
+const RESUME_URL =
+  "https://drive.google.com/file/d/1f8Kde84S7qNMGM7Y7sMahytlNve9Huxk/view?usp=sharing";
+
+function LetterReveal({ text, delay, className }: { text: string; delay: number; className?: string }) {
+  return (
+    <span className={`flex justify-center overflow-hidden ${className ?? ""}`} aria-label={text}>
+      {text.split("").map((letter, i) => (
+        <motion.span
+          key={i}
+          initial={{ y: "115%", rotate: 4 }}
+          animate={{ y: "0%", rotate: 0 }}
+          transition={{ delay: delay + i * 0.04, duration: 0.9, ease: LUXE }}
+          className="inline-block"
+        >
+          {letter === " " ? " " : letter}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+function RoleRotator() {
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    setMounted(true);
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let rafId: number;
-    let mouse = { x: -9999, y: -9999 };
-    const SPACING = 38;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const onMove = (e: MouseEvent) => { mouse = { x: e.clientX, y: e.clientY }; };
-    window.addEventListener("mousemove", onMove);
-
-    type Dot = { x: number; y: number; base: number; cur: number; target: number };
-    const dots: Dot[] = [];
-    const buildDots = () => {
-      dots.length = 0;
-      const cols = Math.ceil(canvas.width / SPACING) + 1;
-      const rows = Math.ceil(canvas.height / SPACING) + 1;
-      for (let r = 0; r < rows; r++)
-        for (let c = 0; c < cols; c++) {
-          const b = Math.random() * 0.12;
-          dots.push({ x: c * SPACING, y: r * SPACING, base: b, cur: b, target: b });
-        }
-    };
-    buildDots();
-    window.addEventListener("resize", buildDots);
-
-    let frame = 0;
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      frame++;
-      for (const d of dots) {
-        if (frame % 90 === 0) d.target = Math.random() * 0.18;
-        d.cur += (d.target - d.cur) * 0.04;
-        const dx = d.x - mouse.x;
-        const dy = d.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const prox = Math.max(0, 1 - dist / 160);
-        const alpha = d.cur + prox * 0.7;
-        const r = 1 + prox * 1.5;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0,242,234,${alpha})`;
-        ctx.fill();
-      }
-      rafId = requestAnimationFrame(draw);
-    };
-    draw();
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("resize", buildDots);
-      window.removeEventListener("mousemove", onMove);
-    };
+    const id = setInterval(() => setIndex((i) => (i + 1) % ROLES.length), 2600);
+    return () => clearInterval(id);
   }, []);
 
   return (
-    <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
-      {/* Dot grid canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-0" />
-
-      {/* Radial vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_50%,transparent_0%,#0a0a0a_75%)] pointer-events-none z-0" />
-
-      {/* Bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#0a0a0a] to-transparent pointer-events-none z-0" />
-
-      <div className="relative z-10 text-center px-4 max-w-6xl mx-auto w-full">
-        {/* Eyebrow */}
-        <motion.p
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-          className="font-mono text-[10px] md:text-xs text-primary tracking-[0.35em] uppercase mb-10"
+    <span className="relative inline-block h-[1.4em] overflow-hidden align-bottom min-w-[12ch] text-left">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={index}
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0 }}
+          transition={{ duration: 0.5, ease: LUXE }}
+          className="absolute left-0 text-primary whitespace-nowrap"
         >
-          Full Stack Developer &nbsp;&bull;&nbsp; AI Engineer &nbsp;&bull;&nbsp; Chennai, India
-        </motion.p>
+          {ROLES[index]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
 
-        {/* Letter-by-letter name */}
-        <h1 className="font-heading font-black leading-none mb-8 overflow-hidden">
-          <span className="flex justify-center flex-wrap" aria-label="Kalai Muthu">
-            {NAME_LETTERS.map((letter, i) =>
-              letter === " " ? (
-                <span key={i} className="w-[0.25em] md:w-[0.3em]" />
-              ) : (
-                <motion.span
-                  key={i}
-                  initial={{ opacity: 0, y: "100%", rotateX: -60 }}
-                  animate={mounted ? { opacity: 1, y: "0%", rotateX: 0 } : {}}
-                  transition={{ delay: 0.4 + i * 0.055, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  className="inline-block text-[15vw] sm:text-[12vw] md:text-[10vw] lg:text-[8.5vw] text-white select-none"
-                  style={{ transformOrigin: "bottom center", perspective: "600px" }}
-                >
-                  {letter}
-                </motion.span>
-              )
-            )}
+export default function Hero() {
+  const { scrollYProgress } = useScroll();
+  const contentY = useTransform(scrollYProgress, [0, 0.18], [0, -120]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.14], [1, 0]);
+
+  return (
+    <section id="top" className="relative h-[100svh] min-h-[640px] flex items-center justify-center overflow-hidden">
+      {/* Cinematic vignette over the persistent aurum field */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_45%,transparent_30%,#070708_88%)] pointer-events-none" />
+      <div className="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-background to-transparent pointer-events-none" />
+
+      <motion.div
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="relative z-10 text-center px-6 max-w-7xl mx-auto w-full"
+      >
+        {/* Availability badge */}
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.8, ease: LUXE }}
+          className="inline-flex items-center gap-2.5 glass-panel rounded-full px-4 py-2 mb-10"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
           </span>
+          <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-foreground/70">
+            Junior AI Engineer @ Elephant Brain Labs
+          </span>
+        </motion.div>
+
+        {/* Editorial name — two stacked lines, one identity */}
+        <h1 className="leading-[0.95] mb-8 select-none flex flex-col items-center">
+          <LetterReveal
+            text="KALAI"
+            delay={0.35}
+            className="font-medium tracking-tight text-ivory-gradient text-[18vw] sm:text-[14vw] md:text-[11vw] lg:text-[9.5rem]"
+          />
+          <LetterReveal
+            text="Muthu"
+            delay={0.7}
+            className="font-display italic text-gold-gradient text-[16vw] sm:text-[12.5vw] md:text-[10vw] lg:text-[8.5rem] -mt-[0.14em] pr-[0.08em]"
+          />
         </h1>
 
-        {/* Tagline */}
+        {/* Rotating role line */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.3, duration: 1 }}
-          className="text-lg md:text-2xl lg:text-3xl text-gray-400 font-light tracking-wide max-w-2xl mx-auto leading-relaxed"
+          transition={{ delay: 1.4, duration: 1 }}
+          className="text-lg md:text-2xl text-muted font-light tracking-wide"
         >
-          Building{" "}
-          <span className="text-white font-normal italic">intelligent experiences</span>
-          {" "}— from AI pipelines to polished UIs.
+          <RoleRotator />
+          <span className="mx-3 text-foreground/25">/</span>
+          <span className="text-foreground/80">
+            shipping production AI from Chennai
+          </span>
         </motion.p>
 
         {/* CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.7, duration: 0.8 }}
-          className="mt-10 flex flex-col sm:flex-row gap-4 items-center justify-center"
+          transition={{ delay: 1.7, duration: 0.8, ease: LUXE }}
+          className="mt-12 flex flex-col sm:flex-row gap-4 items-center justify-center"
         >
           <a
-            href="#projects"
-            className="px-8 py-3.5 bg-primary text-black font-bold text-xs tracking-[0.2em] uppercase rounded-full transition-all duration-300 hover:shadow-[0_0_50px_rgba(0,242,234,0.45)] hover:scale-[1.04]"
+            href="#work"
+            className="group cursor-pointer px-9 py-4 bg-primary text-black font-semibold text-xs tracking-[0.22em] uppercase rounded-full transition-all duration-300 ease-luxe hover:shadow-[0_0_60px_rgba(226,185,111,0.4)] hover:scale-[1.04] inline-flex items-center gap-2"
           >
             View Work
+            <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
           <a
             href="#contact"
-            className="px-8 py-3.5 border border-white/15 text-white font-bold text-xs tracking-[0.2em] uppercase rounded-full hover:border-white/40 hover:bg-white/[0.04] transition-all duration-300"
+            className="cursor-pointer px-9 py-4 border border-white/15 text-foreground font-semibold text-xs tracking-[0.22em] uppercase rounded-full hover:border-primary/50 hover:bg-primary/5 transition-all duration-300"
           >
             Get in Touch
           </a>
           <a
-            href="https://drive.google.com/file/d/1f8Kde84S7qNMGM7Y7sMahytlNve9Huxk/view?usp=sharing"
+            href={RESUME_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-8 py-3.5 border border-primary/40 text-primary font-bold text-xs tracking-[0.2em] uppercase rounded-full hover:bg-primary/10 hover:border-primary/70 transition-all duration-300"
+            className="cursor-pointer px-9 py-4 text-muted font-semibold text-xs tracking-[0.22em] uppercase rounded-full hover:text-primary transition-colors duration-300 inline-flex items-center gap-2"
           >
-            Resume
+            Resume <ArrowUpRight size={13} />
           </a>
         </motion.div>
 
-        {/* Social icons */}
+        {/* Socials */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2, duration: 0.8 }}
-          className="mt-8 flex justify-center gap-3"
+          className="mt-10 flex justify-center gap-3"
         >
-          {[
-            { href: "https://github.com/Kalai935", icon: Github, label: "GitHub" },
-            { href: "https://www.linkedin.com/in/kalai-muthu-56850b382/", icon: Linkedin, label: "LinkedIn" },
-            { href: "mailto:kalaimuthu098@gmail.com", icon: Mail, label: "Email" },
-          ].map(({ href, icon: Icon, label }) => (
+          {SOCIALS.map(({ href, icon: Icon, label }) => (
             <a
               key={label}
               href={href}
               target={href.startsWith("mailto") ? undefined : "_blank"}
               rel="noopener noreferrer"
               aria-label={label}
-              className="p-3 rounded-full border border-white/10 text-white/35 hover:text-white hover:border-white/30 hover:bg-white/5 transition-all duration-300"
+              className="cursor-pointer p-3.5 rounded-full border border-white/10 text-foreground/40 hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition-all duration-300"
             >
               <Icon size={16} />
             </a>
           ))}
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Scroll cue */}
       <motion.a
@@ -193,13 +177,13 @@ export default function Hero() {
         aria-label="Scroll to about"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.4 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/25 hover:text-white/60 transition-colors duration-300"
+        transition={{ delay: 2.5 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-foreground/25 hover:text-primary/70 transition-colors duration-300 cursor-pointer z-10"
       >
-        <span className="font-mono text-[9px] tracking-[0.3em] uppercase">Scroll</span>
+        <span className="font-mono text-[9px] tracking-[0.35em] uppercase">Scroll</span>
         <motion.div
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          animate={{ y: [0, 6, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         >
           <ArrowDown size={14} />
         </motion.div>

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useChat } from "@ai-sdk/react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, X, Send, Bot, User } from "lucide-react";
+import { MessageSquare, X, Send, Sparkles, User } from "lucide-react";
 
 export default function AIChat() {
     const [isOpen, setIsOpen] = useState(false);
@@ -13,7 +13,6 @@ export default function AIChat() {
         streamProtocol: 'text',
         onError: (err) => {
             console.error("Chat Error:", err);
-            // alert("Chat Error: " + err.message); // Optional: alert for immediate visibility
         }
     });
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -36,133 +35,128 @@ export default function AIChat() {
         }
     };
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
-
     useEffect(() => {
-        scrollToBottom();
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
     return (
         <>
-            {/* Toggle Button */}
+            {/* Toggle */}
             <motion.button
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
+                transition={{ delay: 2.8, type: "spring", stiffness: 200, damping: 18 }}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
                 onClick={() => setIsOpen(!isOpen)}
-                className="fixed bottom-6 right-6 z-50 p-4 bg-primary text-black rounded-full shadow-[0_0_20px_rgba(0,242,234,0.5)] hover:shadow-[0_0_30px_rgba(0,242,234,0.8)] transition-shadow"
+                aria-label="Toggle AI assistant"
+                className="fixed bottom-6 right-6 z-50 p-4 bg-primary text-black rounded-full shadow-[0_0_28px_rgba(226,185,111,0.45)] hover:shadow-[0_0_44px_rgba(226,185,111,0.65)] transition-shadow cursor-pointer"
             >
-                {isOpen ? <X size={24} /> : <MessageSquare size={24} />}
+                {isOpen ? <X size={22} /> : <MessageSquare size={22} />}
             </motion.button>
 
-            {/* Chat Window */}
+            {/* Window */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
-                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                        initial={{ opacity: 0, y: 24, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        transition={{ duration: 0.2 }}
-                        className="fixed bottom-24 right-6 z-50 w-[90vw] md:w-[400px] h-[500px] bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                        exit={{ opacity: 0, y: 24, scale: 0.96 }}
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="fixed bottom-24 right-6 z-50 w-[90vw] md:w-[400px] h-[520px] bg-surface/95 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
                     >
                         {/* Header */}
-                        <div className="p-4 border-b border-white/10 bg-white/5 flex items-center gap-3">
-                            <div className="p-2 bg-primary/20 rounded-full">
-                                <Bot size={20} className="text-primary" />
+                        <div className="p-5 border-b border-white/[0.07] flex items-center gap-3">
+                            <div className="p-2.5 bg-primary-dim border border-primary/20 rounded-full">
+                                <Sparkles size={17} className="text-primary" />
                             </div>
                             <div>
-                                <h3 className="font-heading font-bold text-white">Kalai's Assistant</h3>
-                                <p className="text-xs text-gray-400 flex items-center gap-1">
-                                    <span className={`w-2 h-2 rounded-full animate-pulse ${status === 'error' ? 'bg-red-500' : 'bg-green-500'}`} />
+                                <h3 className="font-display italic text-lg text-gold-gradient leading-none">
+                                    Kalai&apos;s Assistant
+                                </h3>
+                                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted mt-1.5 flex items-center gap-1.5">
+                                    <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${status === 'error' ? 'bg-red-400' : 'bg-emerald-400'}`} />
                                     {status === 'error' ? 'Error' : 'Online'}
                                 </p>
                             </div>
                         </div>
 
                         {/* Messages */}
-                        <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                        <div className="flex-1 overflow-y-auto p-5 space-y-4 no-scrollbar">
                             {messages.length === 0 && (
-                                <div className="text-center text-gray-500 mt-10">
-                                    <Bot size={40} className="mx-auto mb-4 opacity-50" />
-                                    <p>Ask me anything about Kalai's projects, skills, or experience!</p>
+                                <div className="text-center text-muted mt-12 px-6">
+                                    <Sparkles size={32} className="mx-auto mb-4 text-primary/40" />
+                                    <p className="text-sm leading-relaxed">
+                                        Ask anything about Kalai&apos;s projects, RAG pipelines,
+                                        voice agents, or availability.
+                                    </p>
                                 </div>
                             )}
 
                             {messages.map((m: any) => (
                                 <div
                                     key={m.id}
-                                    className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"
-                                        }`}
+                                    className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}
                                 >
                                     {m.role === "assistant" && (
-                                        <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                            <Bot size={14} className="text-primary" />
+                                        <div className="w-8 h-8 rounded-full bg-primary-dim border border-primary/20 flex items-center justify-center shrink-0">
+                                            <Sparkles size={13} className="text-primary" />
                                         </div>
                                     )}
                                     <div
-                                        className={`p-3 rounded-2xl max-w-[80%] text-sm ${m.role === "user"
-                                            ? "bg-primary text-black rounded-tr-none"
-                                            : "bg-white/10 text-gray-200 rounded-tl-none"
+                                        className={`p-3.5 rounded-2xl max-w-[80%] text-sm leading-relaxed ${m.role === "user"
+                                            ? "bg-primary text-black rounded-tr-sm"
+                                            : "bg-white/[0.05] text-foreground/85 rounded-tl-sm border border-white/[0.06]"
                                             }`}
                                     >
                                         {m.content}
                                     </div>
                                     {m.role === "user" && (
-                                        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
-                                            <User size={14} className="text-white" />
+                                        <div className="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0">
+                                            <User size={13} className="text-foreground/70" />
                                         </div>
                                     )}
                                 </div>
                             ))}
                             {isLoading && (
                                 <div className="flex justify-start gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                                        <Bot size={14} className="text-primary" />
+                                    <div className="w-8 h-8 rounded-full bg-primary-dim border border-primary/20 flex items-center justify-center">
+                                        <Sparkles size={13} className="text-primary" />
                                     </div>
-                                    <div className="bg-white/10 p-3 rounded-2xl rounded-tl-none">
-                                        <div className="flex gap-1">
-                                            <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" />
-                                            <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-100" />
-                                            <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-200" />
+                                    <div className="bg-white/[0.05] p-3.5 rounded-2xl rounded-tl-sm border border-white/[0.06]">
+                                        <div className="flex gap-1.5">
+                                            <span className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce" />
+                                            <span className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce [animation-delay:120ms]" />
+                                            <span className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce [animation-delay:240ms]" />
                                         </div>
                                     </div>
                                 </div>
                             )}
                             {error && (
-                                <div className="flex justify-start gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
-                                        <Bot size={14} className="text-red-500" />
-                                    </div>
-                                    <div className="bg-red-500/10 text-red-200 p-3 rounded-2xl rounded-tl-none text-sm border border-red-500/20">
-                                        <p className="font-bold">Error</p>
-                                        <p>{error.message}</p>
-                                        <p className="text-xs mt-2 opacity-70">
-                                            Try restarting the dev server if you just added the API Key.
-                                        </p>
-                                    </div>
+                                <div className="bg-red-500/10 text-red-200 p-3.5 rounded-2xl text-sm border border-red-500/20">
+                                    <p className="font-medium mb-1">Something went wrong</p>
+                                    <p className="text-xs opacity-80">{error.message}</p>
                                 </div>
                             )}
                             <div ref={messagesEndRef} />
                         </div>
 
                         {/* Input */}
-                        <form onSubmit={handleSubmit} className="p-4 border-t border-white/10 bg-white/5">
+                        <form onSubmit={handleSubmit} className="p-4 border-t border-white/[0.07]">
                             <div className="relative">
                                 <input
                                     value={input}
                                     onChange={handleInputChange}
-                                    placeholder="Type a message..."
-                                    className="w-full bg-black/50 border border-white/10 rounded-full py-3 pl-4 pr-12 text-white focus:outline-none focus:border-primary/50 transition-colors"
+                                    placeholder="Ask about Kalai's work..."
+                                    className="w-full bg-black/40 border border-white/10 rounded-full py-3.5 pl-5 pr-13 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:border-primary/40 transition-colors"
                                 />
                                 <button
                                     type="submit"
+                                    aria-label="Send message"
                                     disabled={isLoading || !input.trim()}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-primary text-black rounded-full hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 bg-primary text-black rounded-full hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity cursor-pointer"
                                 >
-                                    <Send size={16} />
+                                    <Send size={14} />
                                 </button>
                             </div>
                         </form>

@@ -1,185 +1,106 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
-import {
-  MapPin, Zap, Code2, Database, Globe, Server, Cpu,
-  BrainCircuit, GitBranch, Terminal, Layers, Smartphone,
-} from "lucide-react";
-
-const TECH = [
-  { icon: Code2,       label: "Python",     color: "#3b82f6" },
-  { icon: Code2,       label: "Java",       color: "#f59e0b" },
-  { icon: Globe,       label: "TypeScript", color: "#06b6d4" },
-  { icon: Layers,      label: "React",      color: "#38bdf8" },
-  { icon: Layers,      label: "Next.js",    color: "#e5e5e5" },
-  { icon: Server,      label: "Node.js",    color: "#4ade80" },
-  { icon: Database,    label: "MongoDB",    color: "#22c55e" },
-  { icon: Database,    label: "MySQL",      color: "#f97316" },
-  { icon: BrainCircuit,label: "TensorFlow", color: "#ef4444" },
-  { icon: Terminal,    label: "Docker",     color: "#60a5fa" },
-  { icon: GitBranch,   label: "Git",        color: "#f43f5e" },
-  { icon: Smartphone,  label: "React Native",color: "#a78bfa" },
-];
+import { useEffect, useRef } from "react";
+import { motion, useInView, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { Reveal } from "@/components/ui/Reveal";
+import SectionHeading from "@/components/ui/SectionHeading";
 
 const STATS = [
-  { value: "8.45", label: "CGPA" },
-  { value: "5+",   label: "Projects" },
-  { value: "1+",   label: "Yrs Exp" },
-  { value: "6",    label: "Certs" },
+  { value: 90, suffix: "%", label: "RAG retrieval accuracy (RAGAS)" },
+  { value: 500, suffix: "+", label: "Concurrent voice calls validated" },
+  { value: 1000, suffix: "+", label: "Scheduled tasks handled via Celery" },
+  { value: 200, suffix: "ms", prefix: "<", label: "Real-time EEG latency" },
 ];
 
-function TiltCard({ children, className }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState({});
+function Counter({ value, prefix = "", suffix = "" }: { value: number; prefix?: string; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const motionValue = useMotionValue(0);
+  const spring = useSpring(motionValue, { duration: 2200, bounce: 0 });
+  const display = useTransform(spring, (v) => `${prefix}${Math.round(v)}${suffix}`);
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const { left, top, width, height } = el.getBoundingClientRect();
-    const x = (e.clientX - left) / width - 0.5;
-    const y = (e.clientY - top) / height - 0.5;
-    setStyle({ transform: `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) scale(1.02)` });
-  };
-  const onLeave = () => setStyle({});
+  useEffect(() => {
+    if (inView) motionValue.set(value);
+  }, [inView, value, motionValue]);
 
-  return (
-    <div
-      ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      style={{ ...style, transition: "transform 0.18s ease" }}
-      className={className}
-    >
-      {children}
-    </div>
-  );
+  return <motion.span ref={ref}>{display}</motion.span>;
 }
 
 export default function About() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-
-  const fadeUp = (delay = 0) => ({
-    initial: { opacity: 0, y: 30 },
-    animate: inView ? { opacity: 1, y: 0 } : {},
-    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
-  });
-
   return (
-    <section id="about" ref={ref} className="relative py-28 px-4 md:px-10 overflow-hidden">
-      {/* Glow blobs */}
-      <div className="absolute top-1/4 left-10 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-10 w-72 h-72 bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
+    <section id="about" className="relative py-28 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
+      <SectionHeading
+        index="01"
+        kicker="About"
+        title="Engineering intelligence, end to end."
+        accent="intelligence,"
+      />
 
-      <div className="max-w-7xl mx-auto">
-        {/* Section label */}
-        <motion.p {...fadeUp(0)} className="font-mono text-[10px] text-primary tracking-[0.35em] uppercase mb-4">
-          01 &mdash; About
-        </motion.p>
+      <div className="grid md:grid-cols-12 gap-12 md:gap-16">
+        {/* Narrative */}
+        <div className="md:col-span-7 space-y-7">
+          <Reveal>
+            <p className="text-xl md:text-2xl leading-relaxed text-foreground/85 font-light">
+              I&apos;m an AI Engineer and Computer Science undergraduate at{" "}
+              <span className="text-foreground">SRM Institute of Science and Technology</span>{" "}
+              building production-grade AI systems — not demos.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="text-base md:text-lg leading-relaxed text-muted">
+              My work spans voice automation agents with NLP pipelines, real-time
+              neuroscience platforms with EEG signal processing, and enterprise RAG
+              pipelines with hybrid retrieval, GraphRAG, and vector databases like
+              Qdrant and ChromaDB. I&apos;m fluent across the full stack — React,
+              FastAPI, Node.js — with deep exposure to speech processing, LLM
+              integration, and cloud deployment on AWS and Azure.
+            </p>
+          </Reveal>
+          <Reveal delay={0.18}>
+            <p className="text-base md:text-lg leading-relaxed text-muted">
+              Currently shipping agentic AI for clinical neuroscience at{" "}
+              <span className="text-primary">Elephant Brain Labs</span> (Rome, remote),
+              where conversations, brainwaves, and knowledge graphs meet in real time.
+            </p>
+          </Reveal>
 
-        {/* Bento grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 auto-rows-[minmax(140px,auto)]">
-
-          {/* Profile card — tall, spans 1 col × 2 rows */}
-          <motion.div {...fadeUp(0.05)} className="row-span-2 col-span-1">
-            <TiltCard className="h-full">
-              <div className="h-full rounded-2xl border border-white/6 bg-[#141414] p-6 flex flex-col justify-between overflow-hidden relative">
-                <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent" />
-                <div className="relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-primary/30 to-accent/30 flex items-center justify-center mb-4 text-2xl font-heading font-black text-white border border-white/10">
-                    KM
-                  </div>
-                  <h3 className="font-heading font-bold text-white text-lg leading-tight">Kalai Muthu</h3>
-                  <p className="text-primary text-xs font-mono mt-1 tracking-wider">Full Stack Dev</p>
+          {/* Education strip */}
+          <Reveal delay={0.26}>
+            <div className="pt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted">
+                Education
+              </span>
+              <span className="gold-hairline flex-1 hidden sm:block" />
+              <div className="w-full glass-panel rounded-2xl p-5 flex flex-wrap justify-between gap-4">
+                <div>
+                  <p className="text-foreground font-medium">B.Tech, Computer Science</p>
+                  <p className="text-sm text-muted">SRM Institute of Science &amp; Technology</p>
                 </div>
-                <div className="relative z-10 space-y-2">
-                  <div className="flex items-center gap-2 text-gray-400 text-xs">
-                    <MapPin size={11} className="text-primary" />
-                    Chennai, India
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-400 text-xs">
-                    <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                    Open to work
-                  </div>
+                <div className="text-right">
+                  <p className="font-display italic text-2xl text-gold-gradient">8.45</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+                    CGPA · 2022–2026
+                  </p>
                 </div>
               </div>
-            </TiltCard>
-          </motion.div>
-
-          {/* Bio card — wide, 2 cols × 1 row on md */}
-          <motion.div {...fadeUp(0.1)} className="col-span-1 md:col-span-2">
-            <div className="h-full rounded-2xl border border-white/6 bg-[#141414] p-6 flex flex-col justify-center">
-              <h2 className="font-heading font-black text-2xl md:text-4xl text-white leading-tight mb-3">
-                I build things<br />
-                <span className="text-primary">that think</span> &amp; ship.
-              </h2>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                CS grad from SRM Institute with a passion for AI, clean UI, and systems that scale.
-                I bridge the gap between complex algorithms and delightful user experiences.
-              </p>
             </div>
-          </motion.div>
+          </Reveal>
+        </div>
 
-          {/* Stats card */}
-          <motion.div {...fadeUp(0.15)}>
-            <div className="h-full rounded-2xl border border-white/6 bg-[#141414] p-5 flex items-center justify-around">
-              {STATS.map((s) => (
-                <div key={s.label} className="text-center">
-                  <p className="font-heading font-black text-xl text-white">{s.value}</p>
-                  <p className="text-[10px] text-gray-500 tracking-widest uppercase mt-0.5">{s.label}</p>
+        {/* Stats */}
+        <div className="md:col-span-5">
+          <div className="grid grid-cols-2 gap-4 md:sticky md:top-28">
+            {STATS.map((stat, i) => (
+              <Reveal key={stat.label} delay={0.1 + i * 0.08}>
+                <div className="glass-panel rounded-2xl p-6 h-full hover:border-primary/25 transition-colors duration-500 group">
+                  <p className="font-display italic text-4xl md:text-5xl text-gold-gradient mb-3 group-hover:scale-[1.03] transition-transform duration-500 origin-left">
+                    <Counter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} />
+                  </p>
+                  <p className="text-xs leading-relaxed text-muted">{stat.label}</p>
                 </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Currently building card */}
-          <motion.div {...fadeUp(0.2)} className="col-span-1 md:col-span-1">
-            <div className="h-full rounded-2xl border border-white/6 bg-[#141414] p-5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl" />
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-3">
-                  <Zap size={13} className="text-primary" />
-                  <span className="font-mono text-[9px] text-primary tracking-widest uppercase">Now building</span>
-                </div>
-                <p className="text-white text-sm font-medium leading-snug">AI Voice Sales Automation Agent</p>
-                <p className="text-gray-500 text-xs mt-1">@ Hogist Technologies</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Tech stack — wide, spans 3 cols */}
-          <motion.div {...fadeUp(0.25)} className="col-span-2 md:col-span-3">
-            <div className="h-full rounded-2xl border border-white/6 bg-[#141414] p-5">
-              <p className="font-mono text-[9px] text-gray-500 tracking-[0.3em] uppercase mb-4">Tech Stack</p>
-              <div className="flex flex-wrap gap-2">
-                {TECH.map(({ icon: Icon, label, color }) => (
-                  <div
-                    key={label}
-                    className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/6 bg-white/3 hover:border-white/20 hover:bg-white/[0.07] transition-all duration-200 cursor-default"
-                  >
-                    <Icon size={12} style={{ color }} />
-                    <span className="text-xs text-gray-400 group-hover:text-gray-200 transition-colors">{label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Vibe card */}
-          <motion.div {...fadeUp(0.3)}>
-            <div className="h-full rounded-2xl border border-white/6 bg-[#141414] p-5 flex flex-col justify-between">
-              <div className="flex items-center gap-2">
-                <Cpu size={14} className="text-accent" />
-                <span className="font-mono text-[9px] text-gray-500 tracking-widest uppercase">Focus</span>
-              </div>
-              <div>
-                <p className="text-white text-sm font-medium">AI + Full Stack</p>
-                <p className="text-gray-500 text-xs mt-1">Building AI-native apps</p>
-              </div>
-            </div>
-          </motion.div>
-
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>

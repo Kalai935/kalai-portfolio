@@ -1,146 +1,122 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { Building2, GraduationCap } from "lucide-react";
+import { motion } from "framer-motion";
+import { MapPin } from "lucide-react";
+import { Reveal, LUXE } from "@/components/ui/Reveal";
+import SectionHeading from "@/components/ui/SectionHeading";
 
-const EXPERIENCES = [
+const EXPERIENCE = [
   {
-    role: "AI & Automation Engineer Intern",
-    company: "Hogist Technologies",
-    period: "Oct 2025 – Jan 2026",
-    type: "work",
-    icon: Building2,
-    accent: "#00f2ea",
-    bullets: [
-      "Built an AI-powered voice sales automation agent for large-scale outbound calls using natural Indian voices (Deepgram STT + ElevenLabs TTS).",
-      "Designed dynamic conversational flows with intent detection, objection handling, and response optimization using NLP modules.",
-      "Developed a full-stack social media automation platform managing Instagram, Facebook, and YouTube via Meta Graph API & YouTube Data API v3.",
-      "Implemented an AI Creative Scorer and used Celery/Redis for background task processing at scale.",
+    role: "Junior AI Engineer",
+    company: "Elephant Brain Labs",
+    location: "Rome, Italy · Remote",
+    period: "Mar 2026 — Present",
+    current: true,
+    project: "ELEA — Agentic AI Neuroscience Platform",
+    highlights: [
+      "Voice-based agentic onboarding with Azure OpenAI (GPT-4o-mini) and Azure Speech — intent detection, scene-based navigation, clinically context-aware flows.",
+      "Multi-service WebSocket architecture (React 19 + FastAPI + EEG server) hitting sub-200ms real-time EEG communication.",
+      "Enterprise RAG: hybrid retrieval (dense + sparse + ColBERT), GraphRAG citation/entity graphs, cross-encoder reranking — ~90% retrieval accuracy on RAGAS.",
+      "EEG analytics with PostgreSQL, topographic brain mapping, voice biometric auth, HEXACO-100 / RST-PQ profiling, clinical Dash dashboard.",
     ],
+    stack: ["Azure OpenAI", "FastAPI", "React 19", "Qdrant", "GraphRAG", "Dagster", "Redis", "PostgreSQL"],
   },
   {
-    role: "B.Tech — Computer Science & Engineering",
-    company: "SRM Institute of Science and Technology",
-    period: "2022 – Present",
-    type: "education",
-    icon: GraduationCap,
-    accent: "#7000ff",
-    bullets: [
-      "Maintained a CGPA of 8.45 across all semesters.",
-      "Specialized in AI, Machine Learning, and Full Stack Development.",
-      "Led multiple capstone projects blending IoT, mobile development, and web technologies.",
+    role: "AI & Automation Engineer",
+    company: "Hogist Technologies",
+    location: "Chennai, India",
+    period: "Oct 2025 — Jan 2026",
+    current: false,
+    project: "Voice Sales Agent & Social Media Automation",
+    highlights: [
+      "AI voice agent for large-scale outbound sales with natural Indian voices — STT/TTS fine-tuned on Deepgram & ElevenLabs for Indian English accents.",
+      "Validated reliability across 500+ concurrent calls; ~80% intent detection accuracy after fine-tuning.",
+      "Full-stack social automation for Instagram, Facebook & YouTube — cut manual content effort by ~70% via Meta Graph API and YouTube Data API v3.",
+      "AI Creative Scorer for platform-specific content feedback; Celery + Redis pipeline handling 1000+ concurrent scheduled tasks.",
     ],
+    stack: ["Python", "Deepgram", "ElevenLabs", "Tele CMI", "Celery", "Redis", "Meta Graph API"],
   },
 ];
 
 export default function Experience() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-
   return (
-    <section id="experience" ref={ref} className="relative py-28 px-4 md:px-10 overflow-hidden">
-      <div className="absolute top-1/2 left-0 w-80 h-80 bg-accent/5 rounded-full blur-[130px] pointer-events-none" />
+    <section id="experience" className="relative py-28 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
+      <SectionHeading
+        index="02"
+        kicker="Experience"
+        title="Where I've shipped."
+        accent="shipped."
+      />
 
-      <div className="max-w-5xl mx-auto">
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6 }}
-          className="font-mono text-[10px] text-primary tracking-[0.35em] uppercase mb-4"
-        >
-          02 &mdash; Experience
-        </motion.p>
+      <div className="relative">
+        {/* Timeline spine */}
+        <div className="absolute left-0 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary/40 via-white/10 to-transparent hidden sm:block" />
 
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="font-heading font-black text-4xl md:text-6xl text-white mb-20 leading-tight"
-        >
-          Where I&apos;ve{" "}
-          <span className="text-transparent" style={{ WebkitTextStroke: "1px rgba(255,255,255,0.25)" }}>
-            worked
-          </span>
-        </motion.h2>
+        <div className="space-y-16 md:space-y-24">
+          {EXPERIENCE.map((job, i) => (
+            <div
+              key={job.company}
+              className={`relative sm:pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-16 ${
+                i % 2 === 1 ? "" : ""
+              }`}
+            >
+              {/* Timeline node */}
+              <motion.span
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, ease: LUXE, delay: 0.2 }}
+                className="absolute left-0 md:left-1/2 top-2 -translate-x-1/2 hidden sm:flex h-3 w-3 items-center justify-center"
+              >
+                <span className={`h-3 w-3 rounded-full ${job.current ? "bg-primary shadow-[0_0_18px_rgba(226,185,111,0.8)]" : "bg-white/25"}`} />
+              </motion.span>
 
-        {/* Timeline */}
-        <div className="relative">
-          {/* Center line */}
-          <div className="hidden md:block absolute left-1/2 -translate-x-px top-0 bottom-0 w-px bg-white/6" />
+              {/* Meta column */}
+              <div className={`mb-6 md:mb-0 ${i % 2 === 1 ? "md:order-2 md:pl-16" : "md:text-right md:pr-16"}`}>
+                <Reveal>
+                  <p className="font-mono text-[11px] tracking-[0.3em] uppercase text-primary mb-3">
+                    {job.period} {job.current && "· Now"}
+                  </p>
+                  <h3 className="text-3xl md:text-4xl font-medium text-ivory-gradient mb-1">
+                    {job.company}
+                  </h3>
+                  <p className="font-display italic text-xl text-gold-gradient mb-2">{job.role}</p>
+                  <p className={`text-sm text-muted flex items-center gap-1.5 ${i % 2 === 1 ? "" : "md:justify-end"}`}>
+                    <MapPin size={13} /> {job.location}
+                  </p>
+                </Reveal>
+              </div>
 
-          <div className="space-y-16">
-            {EXPERIENCES.map((exp, i) => {
-              const Icon = exp.icon;
-              const isLeft = i % 2 === 0;
-
-              return (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: isLeft ? -40 : 40 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.7, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative md:grid md:grid-cols-2 md:gap-16"
-                >
-                  {/* Timeline dot */}
-                  <div
-                    className="hidden md:flex absolute left-1/2 top-8 -translate-x-1/2 w-4 h-4 rounded-full border-2 border-background items-center justify-center z-10"
-                    style={{ backgroundColor: exp.accent }}
-                  >
-                    <div className="w-1.5 h-1.5 rounded-full bg-background" />
-                  </div>
-
-                  {/* Spacer for right-side cards */}
-                  {!isLeft && <div className="hidden md:block" />}
-
-                  {/* Card */}
-                  <div className="group rounded-2xl border border-white/6 bg-[#141414] p-7 relative overflow-hidden hover:border-white/12 transition-all duration-300">
-                    <div
-                      className="absolute inset-x-0 top-0 h-px opacity-60"
-                      style={{ background: `linear-gradient(90deg, transparent, ${exp.accent}70, transparent)` }}
-                    />
-                    <div
-                      className="absolute top-0 right-0 w-40 h-40 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"
-                      style={{ backgroundColor: exp.accent }}
-                    />
-
-                    <div className="relative z-10">
-                      <div className="flex items-start justify-between gap-4 mb-5 flex-wrap">
-                        <div className="flex items-center gap-3">
-                          <div
-                            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                            style={{ backgroundColor: `${exp.accent}15`, border: `1px solid ${exp.accent}30` }}
-                          >
-                            <Icon size={18} style={{ color: exp.accent }} />
-                          </div>
-                          <div>
-                            <h3 className="text-white font-heading font-bold text-base leading-tight">{exp.role}</h3>
-                            <p className="font-mono text-xs mt-0.5" style={{ color: exp.accent }}>{exp.company}</p>
-                          </div>
-                        </div>
-                        <span className="shrink-0 text-[10px] font-mono text-gray-600 border border-white/6 px-2.5 py-1 rounded-full">
-                          {exp.period}
+              {/* Detail card */}
+              <div className={i % 2 === 1 ? "md:order-1 md:pr-16" : "md:pl-16"}>
+                <Reveal delay={0.12}>
+                  <div className="glass-panel rounded-2xl p-7 md:p-8 hover:border-primary/25 transition-colors duration-500">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-4">
+                      {job.project}
+                    </p>
+                    <ul className="space-y-3.5 mb-6">
+                      {job.highlights.map((point, j) => (
+                        <li key={j} className="flex gap-3 text-sm leading-relaxed text-foreground/75">
+                          <span className="mt-2 h-1 w-1 rounded-full bg-primary shrink-0" />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-wrap gap-2">
+                      {job.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="font-mono text-[10px] tracking-wider px-3 py-1.5 rounded-full bg-primary-dim text-primary/90 border border-primary/15"
+                        >
+                          {tech}
                         </span>
-                      </div>
-
-                      <ul className="space-y-2.5">
-                        {exp.bullets.map((b, bi) => (
-                          <li key={bi} className="flex items-start gap-2.5 text-gray-400 text-sm leading-relaxed">
-                            <span className="mt-2 w-1 h-1 rounded-full shrink-0" style={{ backgroundColor: exp.accent }} />
-                            {b}
-                          </li>
-                        ))}
-                      </ul>
+                      ))}
                     </div>
                   </div>
-
-                  {/* Spacer for left-side cards */}
-                  {isLeft && <div className="hidden md:block" />}
-                </motion.div>
-              );
-            })}
-          </div>
+                </Reveal>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

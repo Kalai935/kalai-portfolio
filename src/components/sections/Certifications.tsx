@@ -1,41 +1,45 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Award } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
+import SectionHeading from "@/components/ui/SectionHeading";
 
-const certs = [
-    "Deep Learning Specialization",
-    "AWS Cloud Practitioner",
-    "Google Cloud: Generative AI",
-    "Full Stack Web Development",
-    "IBM Data Science",
-    "Microsoft AI Concepts"
+const CERTIFICATIONS = [
+  { issuer: "Amazon", name: "AWS Cloud Practitioner" },
+  { issuer: "Google Cloud", name: "Introduction to Generative AI" },
+  { issuer: "IBM", name: "Data Science" },
+  { issuer: "Microsoft", name: "Introduction to AI Concepts" },
+  { issuer: "Deloitte", name: "Data Analytics" },
+  { issuer: "Simplilearn", name: "Full Stack Web Development" },
+  { issuer: "SkillUP", name: "NLP & Text Mining" },
+  { issuer: "Cognitive Class", name: "Machine Learning with Python" },
+  { issuer: "Infosys Springboard", name: "Java for Beginners" },
+  { issuer: "Simplilearn", name: "Introduction to Data Science" },
 ];
 
 export default function Certifications() {
-    return (
-        <section className="py-20 px-6 bg-black/50">
-            <div className="max-w-6xl mx-auto">
-                <h3 className="text-3xl font-heading font-bold text-center mb-12 text-white">
-                    Certifications
-                </h3>
+  return (
+    <section id="certifications" className="relative py-28 md:py-36 px-6 md:px-12 max-w-7xl mx-auto">
+      <SectionHeading
+        index="05"
+        kicker="Credentials"
+        title="Proof of craft."
+        accent="craft."
+      />
 
-                <div className="flex flex-wrap justify-center gap-6">
-                    {certs.map((cert, i) => (
-                        <motion.div
-                            key={cert}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: i * 0.1 }}
-                            className="flex items-center gap-3 px-6 py-4 glass-panel rounded-full hover:border-primary/50 transition-colors"
-                        >
-                            <Award className="text-primary" size={20} />
-                            <span className="text-white font-medium">{cert}</span>
-                        </motion.div>
-                    ))}
-                </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {CERTIFICATIONS.map((cert, i) => (
+          <Reveal key={`${cert.issuer}-${cert.name}`} delay={i * 0.05} y={24}>
+            <div className="group glass-panel rounded-2xl p-5 h-full hover:border-primary/25 hover:-translate-y-1 transition-all duration-500 ease-luxe">
+              <BadgeCheck size={18} className="text-primary/60 group-hover:text-primary transition-colors duration-300 mb-4" />
+              <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted mb-1.5">
+                {cert.issuer}
+              </p>
+              <p className="text-sm text-foreground/85 leading-snug">{cert.name}</p>
             </div>
-        </section>
-    );
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
 }
